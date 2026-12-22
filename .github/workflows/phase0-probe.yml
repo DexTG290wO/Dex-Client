@@ -32,6 +32,9 @@ jobs:
       - name: Add a headless client game test
         working-directory: probe
         run: |
+          # Loom 1.18+ needs a JDK 25 runtime. 1.17.x is the newest line that runs on JDK 21.
+          sed -i 's/^loom_version=.*/loom_version=1.17.21/' gradle.properties
+          echo "::notice title=loom::$(grep '^loom_version' gradle.properties)"
           cat >> build.gradle <<'EOF'
 
           fabricApi {

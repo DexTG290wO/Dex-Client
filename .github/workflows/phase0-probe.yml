@@ -47,14 +47,6 @@ jobs:
               }
           }
 
-          dependencies {
-              productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-          }
-
-          tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-              jvmArgs.add("-Dfabric.client.gametest")
-              useXVFB = true
-          }
           EOF
           mkdir -p src/gametest/java/probe src/gametest/resources
           cat > src/gametest/java/probe/ProbeClientGameTest.java <<'EOF'
@@ -96,7 +88,16 @@ jobs:
 
       - name: Launch Minecraft headless and run client game test
         working-directory: probe
-        run: timeout 900 ./gradlew runProductionClientGameTest --no-daemon --stacktrace 2>&1 | tee ../gametest.log
+        run: |
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew runClientGameTest --no-daemon --stacktrace 2>&1 | tee ../gametest.log
+          # A green Gradle run can still mean "0 tests executed" - require proof that the test ran.
+          shot=$(find build/run/clientGameTest/screenshots -name '*probe-singleplayer*.png' 2>/dev/null | head -1)
+          if [ -z "$shot" ]; then
+            echo "::error title=gametest::No screenshot produced - the client test did not run"
+            exit 1
+          fi
+          echo "::notice title=screenshot-file::$(basename "$shot") $(identify -format '%wx%h' "$shot")"
 
       - name: Report results
         if: always()

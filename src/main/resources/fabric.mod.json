@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "dex_atb",
+  "version": "${version}",
+  "name": "Dex ATB",
+  "description": "Professional client-side build automation toolkit: Litematica schematic scanner, layer-by-layer build controller, configurable real-time HUD, and gated DonutSMP command adapters.",
+  "authors": [
+    "Dex"
+  ],
+  "contact": {
+    "repo": "https://github.com/DexTG290wO/Dex-Client"
+  },
+  "license": "MIT",
+  "icon": "assets/dex_atb/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.dex.atb.DexAtbClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "dex_atb:accent": "#9b5cff",
+    "dex_atb:silver": "#c8c8d4"
+  }
+}
